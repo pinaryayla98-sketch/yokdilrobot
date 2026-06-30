@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<!-- saved from url=(0076)file:///Users/fencipinarhoca/Downloads/yokdil_fen_706_bilmiyorum_robotu.html -->
+<html lang="tr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YÖKDİL Fen 706 Kelime Genel Tekrar Robotu - Bilmiyorum Sürümü</title>
+<style>
+:root {
+  --bg:#f7f7fb; --card:#ffffff; --text:#18202b; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#4f46e5; --good:#15803d; --bad:#b91c1c; --warn:#b45309;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); }
+header { padding:18px 16px; background:linear-gradient(135deg,#eef2ff,#fff); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+h1 { margin:0; font-size:21px; }
+.subtitle { margin-top:4px; color:var(--muted); font-size:13px; line-height:1.35; }
+main { max-width:980px; margin:0 auto; padding:14px; }
+.grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; }
+.stat b { display:block; font-size:20px; }
+.stat span { color:var(--muted); font-size:12px; }
+.card { margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; box-shadow:0 8px 20px rgba(0,0,0,.04); }
+.controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+button, select, input { font:inherit; }
+button { border:0; border-radius:13px; padding:11px 13px; background:#eef2ff; color:#1e1b4b; cursor:pointer; font-weight:650; }
+button.primary { background:var(--accent); color:#fff; }
+button.good { background:#dcfce7; color:#14532d; }
+button.bad { background:#fee2e2; color:#7f1d1d; }
+button.warn { background:#ffedd5; color:#7c2d12; }
+button.ghost { background:#f3f4f6; color:#374151; }
+button:disabled { opacity:.55; cursor:not-allowed; }
+select, input { border:1px solid var(--line); border-radius:12px; padding:10px; background:white; }
+.word { text-align:center; padding:22px 8px 14px; }
+.word .no { color:var(--muted); font-size:12px; }
+.word .en { font-size:36px; font-weight:800; margin:8px 0; word-break:break-word; }
+.word .tr { font-size:22px; color:#334155; margin-top:6px; min-height:30px; }
+.options { display:grid; gap:9px; margin-top:12px; }
+.option { width:100%; text-align:left; background:#f8fafc; color:#111827; border:1px solid var(--line); }
+.option.correct { background:#dcfce7; border-color:#86efac; color:#14532d; }
+.option.wrong { background:#fee2e2; border-color:#fecaca; color:#7f1d1d; }
+.progressbar { width:100%; height:10px; background:#eef2ff; border-radius:999px; overflow:hidden; margin-top:10px; }
+.progressbar > div { height:100%; background:var(--accent); width:0%; transition:.2s; }
+.small { color:var(--muted); font-size:13px; line-height:1.45; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.hidden { display:none !important; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th,td { border-bottom:1px solid var(--line); padding:9px 6px; text-align:left; vertical-align:top; }
+th { position:sticky; top:80px; background:#fff; z-index:1; }
+.badge { display:inline-block; padding:4px 8px; border-radius:999px; background:#f3f4f6; color:#374151; font-size:12px; }
+.footer-note { color:var(--muted); font-size:12px; margin:14px 2px; }
+@media(max-width:720px) {
+  .grid { grid-template-columns:repeat(2,1fr); }
+  .word .en { font-size:31px; }
+  .word .tr { font-size:19px; }
+  header { position:static; }
+  th { top:0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>YÖKDİL Fen 706 Kelime Genel Tekrar Robotu</h1>
+  <div class="subtitle">Set sistemi yok. Tüm 706 kelime tek havuzda karışık gelir. Amaç: kelimeyi görünce anlamını hızla tanımak.</div>
+</header>
+<main>
+  <section class="grid">
+    <div class="stat"><b id="totalWords">706</b><span>Toplam kelime</span></div>
+    <div class="stat"><b id="seenCount">15</b><span>Görülen farklı kelime</span></div>
+    <div class="stat"><b id="correctCount">9</b><span>Doğru cevap</span></div>
+    <div class="stat"><b id="wrongCount">3</b><span>Yanlış cevap</span></div>
+    <div class="stat"><b id="unknownCount">0</b><span>Bilmediğim kelime</span></div>
+  </section>
+
+  <section class="card">
+    <div class="controls">
+      <select id="mode">
+        <option value="recognition">Tanıma Quiz'i: İngilizce → Türkçe</option>
+        <option value="reverse">Ters Quiz: Türkçe → İngilizce</option>
+        <option value="flashcard">Flashcard: Göster / Çevir</option>
+        <option value="weak">Yanlışlarım ve Zayıflarım</option>
+        <option value="unknown">Bilmediğim Kelimeler</option>
+        <option value="list">706 Kelimeyi Listele</option>
+      </select>
+      <select id="order">
+        <option value="random">Karışık sırayla</option>
+        <option value="smart">Zayıf kelimeler öncelikli</option>
+        <option value="normal">PDF sırasıyla</option>
+      </select>
+      <button class="primary" id="startBtn">Genel Tekrara Başla</button>
+      <button class="ghost" id="resetRoundBtn">Turu Sıfırla</button>
+    </div>
+    <p class="small">Öneri: Her gün 50–100 kelimelik genel tekrar yap. Emin olmadığında “Bilmiyorum”a bas; bu kelimeler Bilmediğim Kelimeler bölümünde ayrı toplanır.</p>
+    <div class="progressbar"><div id="roundBar" style="width: 0%;"></div></div>
+    <div class="small" id="roundInfo">Bu turda 0/706 kelime görüldü.</div>
+  </section>
+
+  <section class="card" id="studyCard">
+    <div class="word">
+      <div class="no" id="wordNo">Hazır</div>
+      <div class="en" id="promptText">Başlamak için “Genel Tekrara Başla”</div>
+      <div class="tr hidden" id="answerText"></div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="row" style="justify-content:center; margin-top:14px;">
+      <button id="showBtn" class="primary hidden">Anlamı Göster</button>
+      <button id="knowBtn" class="good hidden">Biliyorum</button>
+      <button id="repeatBtn" class="warn hidden">Tekrar Gerekli</button>
+      <button id="unknownBtn" class="bad hidden">Bilmiyorum</button>
+      <button id="nextBtn" class="primary hidden">Sonraki Kelime</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="listCard">
+    <div class="row" style="margin-bottom:10px;">
+      <input id="searchBox" placeholder="Kelime veya anlam ara..." style="flex:1; min-width:200px;">
+      <button class="ghost" id="exportBtn">İlerlemeyi İndir</button>
+      <button class="bad" id="clearBtn">Tüm İlerlemeyi Sil</button>
+    </div>
+    <div style="max-height:520px; overflow:auto; border:1px solid var(--line); border-radius:14px;">
+      <table>
+        <thead><tr><th>No</th><th>İngilizce</th><th>Türkçe</th><th>Durum</th></tr></thead>
+        <tbody id="wordTable"></tbody>
+      </table>
+    </div>
+  </section>
+  <div class="footer-note">İlerleme bu tarayıcıda saklanır. Başka telefona geçersen “İlerlemeyi İndir” ile yedek alabilirsin.</div>
+</main>
+<script>
+const WORDS = [{"no": 1, "en": "decade", "tr": "10 yıl"}, {"no": 2, "en": "speed up", "tr": "accelerate, hızlandırmak"}, {"no": 3, "en": "bring off", "tr": "accomplish, başarmak"}, {"no": 4, "en": "affliction", "tr": "acı, sıkıntı"}, {"no": 5, "en": "angle", "tr": "açı"}, {"no": 6, "en": "explicitly", "tr": "açık bir şekilde"}, {"no": 7, "en": "exposed", "tr": "açık, korumasız"}, {"no": 8, "en": "starve", "tr": "açlıktan ölmek"}, {"no": 9, "en": "sufficiency", "tr": "adequacy, efficiency, yeterlilik"}, {"no": 10, "en": "opium poppies", "tr": "afyon çiçeği"}, {"no": 11, "en": "aggregate", "tr": "agrega, çakıl vb. dolgu maddesi"}, {"no": 12, "en": "arboriculture", "tr": "ağaç dikimi"}, {"no": 13, "en": "current", "tr": "akım"}, {"no": 14, "en": "acoustic", "tr": "akustik"}, {"no": 15, "en": "tract", "tr": "alan, saha"}, {"no": 16, "en": "appliance", "tr": "alet, araç"}, {"no": 17, "en": "device", "tr": "alet, aygıt"}, {"no": 18, "en": "flame", "tr": "alev"}, {"no": 19, "en": "perception", "tr": "algılama"}, {"no": 20, "en": "alternating current", "tr": "alternatif akım"}, {"no": 21, "en": "bauxite", "tr": "alüminyum cevheri, boksit"}, {"no": 22, "en": "silt", "tr": "alüvyon"}, {"no": 23, "en": "hatchway", "tr": "ambar ağzı, lombar ağzı"}, {"no": 24, "en": "principle", "tr": "ana, esas"}, {"no": 25, "en": "mainland", "tr": "anakara"}, {"no": 26, "en": "survey", "tr": "anket"}, {"no": 27, "en": "suggestive", "tr": "anlamlı, hatırlatan"}, {"no": 28, "en": "treaty", "tr": "anlaşma, sözleşme"}, {"no": 29, "en": "expect", "tr": "anticipateummak"}, {"no": 30, "en": "suitably", "tr": "appropriately, conveniently, uygun bir şekilde"}, {"no": 31, "en": "interim", "tr": "ara, geçici"}, {"no": 32, "en": "whereby", "tr": "aracılığıyla, yardımıyla"}, {"no": 33, "en": "geodetic survey", "tr": "arazi ölçümü"}, {"no": 34, "en": "sequence", "tr": "ardışıklık, düzen, sıra"}, {"no": 35, "en": "refinement", "tr": "arıtma, saflaştırma"}, {"no": 36, "en": "consequently", "tr": "as a resultsonuç olarak"}, {"no": 37, "en": "scouring", "tr": "aşındırma"}, {"no": 38, "en": "erode", "tr": "aşındırmak, aşınmak"}, {"no": 39, "en": "exceed", "tr": "aşmak, geçmek"}, {"no": 40, "en": "ultimately", "tr": "at last, in the end, sonunda"}, {"no": 41, "en": "ignition", "tr": "ateşlenme"}, {"no": 42, "en": "attribute to", "tr": "atfetmek"}, {"no": 43, "en": "disposal", "tr": "atık"}, {"no": 44, "en": "waste product", "tr": "atık madde"}, {"no": 45, "en": "lunar base", "tr": "ay üssü"}, {"no": 46, "en": "footprint", "tr": "ayak izi"}, {"no": 47, "en": "keep pace with", "tr": "ayak uydurmak"}, {"no": 48, "en": "enlightenment", "tr": "aydınlanm(çağı)"}, {"no": 49, "en": "lighting fixtures", "tr": "aydınlanma aksesuarları"}, {"no": 50, "en": "skylight", "tr": "aydınlatma penceresi"}, {"no": 51, "en": "distinguish", "tr": "ayırt etmek"}, {"no": 52, "en": "reserve", "tr": "ayırtmak, ertelemek"}, {"no": 53, "en": "scarce", "tr": "az bulunur, nadir"}, {"no": 54, "en": "reduce", "tr": "azaltmak"}, {"no": 55, "en": "grant", "tr": "bağış, hibe"}, {"no": 56, "en": "copper", "tr": "bakır"}, {"no": 57, "en": "harbour", "tr": "barındırmak, korumak, liman"}, {"no": 58, "en": "pressurize", "tr": "basınç yapmak"}, {"no": 59, "en": "suppress", "tr": "bastırmak"}, {"no": 60, "en": "feat", "tr": "başarı"}, {"no": 61, "en": "outset", "tr": "başlangıç noktası"}, {"no": 62, "en": "trigger", "tr": "başlatmak, tetiklemek"}, {"no": 63, "en": "swamp", "tr": "bataklık"}, {"no": 64, "en": "superstitious", "tr": "batıl inanç"}, {"no": 65, "en": "based on", "tr": "being founded on, bir temele dayalı olmak"}, {"no": 66, "en": "predictor", "tr": "belirleyici, ölçü"}, {"no": 67, "en": "vague", "tr": "belirsiz"}, {"no": 68, "en": "fauna", "tr": "belli bir bölgedeki hayvan topluluğu"}, {"no": 69, "en": "analogy", "tr": "benzer, benzerlik"}, {"no": 70, "en": "feedlot", "tr": "besi alanı"}, {"no": 71, "en": "nutrient", "tr": "besin, gıda, besleyici"}, {"no": 72, "en": "nutritious", "tr": "besleyici"}, {"no": 73, "en": "reinforced concrete", "tr": "betonarme"}, {"no": 74, "en": "bleach", "tr": "beyazlatıcı madde"}, {"no": 75, "en": "pepper spray", "tr": "biber gazı"}, {"no": 76, "en": "bug", "tr": "bilgisayarda hata, virüs, böcek"}, {"no": 77, "en": "science fiction", "tr": "bilim kurgu"}, {"no": 78, "en": "interdisciplinary", "tr": "bilimler arası"}, {"no": 79, "en": "subconscious", "tr": "bilinçaltı"}, {"no": 80, "en": "pier", "tr": "binada kolon"}, {"no": 81, "en": "allelopathy", "tr": "bir bitkinin ürettiği kimyasallarla diğer bir bitkinin gelişmesini engellemesi"}, {"no": 82, "en": "consist of", "tr": "bir şeyden meydana gelmek"}, {"no": 83, "en": "try out", "tr": "bir şeyi denemek"}, {"no": 84, "en": "denomination", "tr": "birim"}, {"no": 85, "en": "adjacent", "tr": "bitişik olan"}, {"no": 86, "en": "vegetation", "tr": "bitki örtüsü"}, {"no": 87, "en": "plant", "tr": "bitki, fabrika"}, {"no": 88, "en": "compost", "tr": "bitkilerin veya mutfak artıklarının çürümesiyle elde edilen gübre"}, {"no": 89, "en": "vegetative", "tr": "bitkisel"}, {"no": 90, "en": "congestion", "tr": "blockage, tıkanıklık, sıkışıklık"}, {"no": 91, "en": "strait", "tr": "boğaz"}, {"no": 92, "en": "plentiful", "tr": "bol, bereketli"}, {"no": 93, "en": "abundance", "tr": "bolluk"}, {"no": 94, "en": "reinforce", "tr": "bolster, support, güçlendirmek"}, {"no": 95, "en": "owe", "tr": "borçlu olmak"}, {"no": 96, "en": "pipeline", "tr": "boru hattı"}, {"no": 97, "en": "dye", "tr": "boya"}, {"no": 98, "en": "longitude", "tr": "boylam, meridyen"}, {"no": 99, "en": "deteriorate", "tr": "bozulmak, kötüleşmek"}, {"no": 100, "en": "pristine", "tr": "bozulmamış, saf"}, {"no": 101, "en": "insecticide", "tr": "böcek ilacı"}, {"no": 102, "en": "zone", "tr": "bölge, mıntıka"}, {"no": 103, "en": "vast", "tr": "broad, wide, çok geniş"}, {"no": 104, "en": "steam room", "tr": "buhar odası"}, {"no": 105, "en": "evaporation", "tr": "buharlaşma"}, {"no": 106, "en": "evaporate", "tr": "buharlaşmak"}, {"no": 107, "en": "emulsify", "tr": "bulamaç haline getirmek"}, {"no": 108, "en": "blur", "tr": "bulandırmak"}, {"no": 109, "en": "de-icing system", "tr": "buz çözücü sistem"}, {"no": 110, "en": "ice sheet", "tr": "buz tabakası"}, {"no": 111, "en": "glacier", "tr": "buzul"}, {"no": 112, "en": "entire", "tr": "bütün, tam"}, {"no": 113, "en": "catastrophe", "tr": "büyük felaket"}, {"no": 114, "en": "substantial", "tr": "büyük, sağlam, önemli"}, {"no": 115, "en": "magnitude", "tr": "büyüklük, boy"}, {"no": 116, "en": "expand", "tr": "büyüme, genişleme"}, {"no": 117, "en": "thrive", "tr": "büyümek, gelişmek"}, {"no": 118, "en": "magnify", "tr": "büyütmek"}, {"no": 119, "en": "live", "tr": "canlı"}, {"no": 120, "en": "species", "tr": "canlı türleri"}, {"no": 121, "en": "brisk", "tr": "canlı, hareketli"}, {"no": 122, "en": "spy", "tr": "casus"}, {"no": 123, "en": "give rise to", "tr": "cause, induce, bring about, neden olmak, yol açmak"}, {"no": 124, "en": "dare to", "tr": "cesaret etmek"}, {"no": 125, "en": "apparatus", "tr": "cihaz"}, {"no": 126, "en": "switch off", "tr": "cihazı kapatmak"}, {"no": 127, "en": "pick up", "tr": "collectacquiretoplamak, edinmek"}, {"no": 128, "en": "enforce", "tr": "compelzorlamak"}, {"no": 129, "en": "circumstance", "tr": "condition, situation, koşul, durum"}, {"no": 130, "en": "uphold", "tr": "confirm, onaylamak, tasdik etmek"}, {"no": 131, "en": "link", "tr": "connectattachbağlantı oluşturmak"}, {"no": 132, "en": "constantly", "tr": "continuouslycontinuallysürekli olarak"}, {"no": 133, "en": "plausibly", "tr": "crediblyfeasiblyakla yatkın bir şekilde, inandırıcı bir şekilde"}, {"no": 134, "en": "exertion", "tr": "çaba, gayret, tazyik"}, {"no": 135, "en": "attempt", "tr": "çabalamak, girişmek, teşebbüs etmek"}, {"no": 136, "en": "gravel", "tr": "çakıl"}, {"no": 137, "en": "pebble", "tr": "çakıl taşı"}, {"no": 138, "en": "harness", "tr": "çalışacak duruma getirmek, kullanmak"}, {"no": 139, "en": "collision", "tr": "çarpışma"}, {"no": 140, "en": "strike", "tr": "çarpmak, vurmak"}, {"no": 141, "en": "crack", "tr": "çatlak, çatlamak"}, {"no": 142, "en": "nucleus", "tr": "çekirdek"}, {"no": 143, "en": "traction", "tr": "çekme, çekilme"}, {"no": 144, "en": "diversity", "tr": "çeşitlilik"}, {"no": 145, "en": "versatility", "tr": "çeşitlilik, çok yönlülük"}, {"no": 146, "en": "range", "tr": "çeşitlilik, menzil"}, {"no": 147, "en": "avalanche", "tr": "çığ"}, {"no": 148, "en": "break through", "tr": "çığır açmak, ortaya çıkmak, görünmek"}, {"no": 149, "en": "derive from", "tr": "çıkarım yapmak"}, {"no": 150, "en": "florescence", "tr": "çiçeklenme, başarı dönemi"}, {"no": 151, "en": "livestock", "tr": "çiftlik hayvanları"}, {"no": 152, "en": "take a huge step forward to", "tr": "çok büyük ilerleme kaydetmek"}, {"no": 153, "en": "enormous", "tr": "çok büyük, muazzam"}, {"no": 154, "en": "numerous", "tr": "çok sayıda"}, {"no": 155, "en": "precipitation", "tr": "çökelme, yere düşme, yağma"}, {"no": 156, "en": "soluble", "tr": "çözülebilir"}, {"no": 157, "en": "bar", "tr": "çubuk"}, {"no": 158, "en": "rot", "tr": "çürümek"}, {"no": 159, "en": "disperse", "tr": "dağıtmak, yaymak"}, {"no": 160, "en": "dissipate", "tr": "dağıtmak, yok etmek (olmak)"}, {"no": 161, "en": "afterwards", "tr": "daha sonra"}, {"no": 162, "en": "ingeniously", "tr": "dahice"}, {"no": 163, "en": "impair", "tr": "damage, cripple, harm, sakatlamak"}, {"no": 164, "en": "resistant", "tr": "dayanıklı, dirençli"}, {"no": 165, "en": "durability", "tr": "dayanıklılık"}, {"no": 166, "en": "decline", "tr": "decreasediminishazalma, küçülme"}, {"no": 167, "en": "value", "tr": "değer vermek, önemli görmek"}, {"no": 168, "en": "asset", "tr": "değer, varlık, servet"}, {"no": 169, "en": "evolve", "tr": "değişmek, evrim geçirmek"}, {"no": 170, "en": "put off", "tr": "delay, postpone, ertelemek"}, {"no": 171, "en": "be made up of", "tr": "-den meydana gelmek, oluşmak"}, {"no": 172, "en": "onwards", "tr": "-den sonra, sonrasında"}, {"no": 173, "en": "in excess of", "tr": "-den yukarı, -den fazla"}, {"no": 174, "en": "subject", "tr": "denek, kobay"}, {"no": 175, "en": "empirical", "tr": "deneysel"}, {"no": 176, "en": "empirical", "tr": "deneysel"}, {"no": 177, "en": "seabed", "tr": "deniz dibi"}, {"no": 178, "en": "overseas", "tr": "denizaşırı"}, {"no": 179, "en": "marine", "tr": "denizle ilgili"}, {"no": 180, "en": "reliable", "tr": "dependable, trustable, güvenilir, sağlam"}, {"no": 181, "en": "profound", "tr": "derin, engin, geniş"}, {"no": 182, "en": "come from", "tr": "derive from, -den kaynaklanmak"}, {"no": 183, "en": "back up", "tr": "destekleme"}, {"no": 184, "en": "gigantic", "tr": "devasa, çok büyük"}, {"no": 185, "en": "era", "tr": "devir, çağ"}, {"no": 186, "en": "revolution", "tr": "devrim"}, {"no": 187, "en": "outwards", "tr": "dışa doğru"}, {"no": 188, "en": "persistency", "tr": "direnme, ısrar"}, {"no": 189, "en": "find out", "tr": "discover, detect, bulmak, keşfetmek"}, {"no": 190, "en": "controversial", "tr": "contradictive, tartışmalı"}, {"no": 191, "en": "naturalist", "tr": "doğa bilimci"}, {"no": 192, "en": "habitat", "tr": "doğal çevre"}, {"no": 193, "en": "verify", "tr": "doğrulamak"}, {"no": 194, "en": "gift", "tr": "doğuştan gelen kabiliyet"}, {"no": 195, "en": "texture", "tr": "doku, dokunuş"}, {"no": 196, "en": "touch screen", "tr": "dokunmatik ekran"}, {"no": 197, "en": "accordingly", "tr": "dolayısıyla"}, {"no": 198, "en": "fill", "tr": "doldurmak"}, {"no": 199, "en": "hail", "tr": "dolu"}, {"no": 200, "en": "effusion", "tr": "dökme, akıtma, serpme"}, {"no": 201, "en": "debris", "tr": "döküntü, enkaz"}, {"no": 202, "en": "spin", "tr": "döndürmek, çevirmek"}, {"no": 203, "en": "spinning", "tr": "dönme, savurma"}, {"no": 204, "en": "convert", "tr": "dönüştürmek"}, {"no": 205, "en": "drainage", "tr": "drenaj, su akıtma sistemi"}, {"no": 206, "en": "fume", "tr": "duman"}, {"no": 207, "en": "stagnant", "tr": "durgun"}, {"no": 208, "en": "climate", "tr": "durum, iklim"}, {"no": 209, "en": "configure", "tr": "düzenlemek, biçim vermek"}, {"no": 210, "en": "turn intotransform", "tr": "-e dönüştürmek"}, {"no": 211, "en": "in accordance with", "tr": "-e göre, bakarak, uygun olarak"}, {"no": 212, "en": "with reference of/to", "tr": "-e göre, -ye atfen"}, {"no": 213, "en": "convenient", "tr": "easily, accessible, uygun"}, {"no": 214, "en": "exhaust", "tr": "egzoz"}, {"no": 215, "en": "warp", "tr": "eğilmek, dönmek, bükülmek"}, {"no": 216, "en": "gradient", "tr": "eğim, meyil"}, {"no": 217, "en": "appendage", "tr": "eklenti, aksesuar"}, {"no": 218, "en": "generation", "tr": "elektrik üretimi"}, {"no": 219, "en": "incorporate", "tr": "embody, include, içermek"}, {"no": 220, "en": "ensure", "tr": "emin olmak"}, {"no": 221, "en": "absorb", "tr": "emmek"}, {"no": 222, "en": "optimal", "tr": "en uygun"}, {"no": 223, "en": "breadth", "tr": "en, genişlik"}, {"no": 224, "en": "energy dissipation", "tr": "enerji kaybı"}, {"no": 225, "en": "wreck", "tr": "enkaz"}, {"no": 226, "en": "thaw", "tr": "erime, çözülme"}, {"no": 227, "en": "melt", "tr": "erimek"}, {"no": 228, "en": "molten", "tr": "erimiş, sıvılaşmış"}, {"no": 229, "en": "reinstate", "tr": "eski haline getirmek"}, {"no": 230, "en": "impact", "tr": "etki"}, {"no": 231, "en": "telling", "tr": "etkili, belirgin"}, {"no": 232, "en": "efficiency", "tr": "etkinlik, verimlilik"}, {"no": 233, "en": "vicinity", "tr": "etraf, çevre"}, {"no": 234, "en": "phase", "tr": "evre, safha"}, {"no": 235, "en": "universal", "tr": "evrensel"}, {"no": 236, "en": "evolution", "tr": "evrim"}, {"no": 237, "en": "leave out", "tr": "exclude from, hariç bırakmak"}, {"no": 238, "en": "erupt", "tr": "explode, burst, blow up, patlamak, püskürmek (yanardağ)"}, {"no": 239, "en": "comprehensively", "tr": "extensively, thoroughly, kapsamlı"}, {"no": 240, "en": "put out", "tr": "extinguish, söndürmek"}, {"no": 241, "en": "wastefully", "tr": "extravagantly, savurganca"}, {"no": 242, "en": "excessively", "tr": "extremely, largely, aşırı ölçüde, abartılı"}, {"no": 243, "en": "sizeable", "tr": "fairly, largely, oldukça büyük"}, {"no": 244, "en": "overfed", "tr": "fazla besili"}, {"no": 245, "en": "launcher", "tr": "fırlatıcı"}, {"no": 246, "en": "launch", "tr": "fırlatmak, atmak"}, {"no": 247, "en": "ore", "tr": "filiz, cevher"}, {"no": 248, "en": "germination", "tr": "filizlenme, çimlenme"}, {"no": 249, "en": "pursue", "tr": "follow, chase, go after, takip etmek"}, {"no": 250, "en": "brake", "tr": "fren"}, {"no": 251, "en": "carry out", "tr": "fulfill, icra etmek, yapmak"}, {"no": 252, "en": "dart", "tr": "füze"}, {"no": 253, "en": "accumulate", "tr": "gather, topla(n)mak, çoğalmak"}, {"no": 254, "en": "gas-laden", "tr": "gaz yüklü"}, {"no": 255, "en": "elapse", "tr": "geçen zaman, (süre)geçmek"}, {"no": 256, "en": "stringer", "tr": "geçirgen kaya"}, {"no": 257, "en": "tidal", "tr": "gel gitle ilgili"}, {"no": 258, "en": "conventional", "tr": "geleneksel"}, {"no": 259, "en": "tide", "tr": "gel-git"}, {"no": 260, "en": "proceeds", "tr": "gelir, hasılat"}, {"no": 261, "en": "advanced", "tr": "gelişmiş, ileri düzeyde"}, {"no": 262, "en": "vast", "tr": "geniş"}, {"no": 263, "en": "large-scale", "tr": "geniş çaplı"}, {"no": 264, "en": "on a large scale", "tr": "geniş çapta"}, {"no": 265, "en": "far-reaching", "tr": "geniş kapsamlı, yaygın"}, {"no": 266, "en": "requirement", "tr": "gereksinim, ihtiyaç, talep"}, {"no": 267, "en": "renewable", "tr": "geri dönüştürülebilir, yenilenebilir"}, {"no": 268, "en": "heavens", "tr": "gökyüzü, sema"}, {"no": 269, "en": "pond", "tr": "gölcük, gölet"}, {"no": 270, "en": "relative to", "tr": "görece"}, {"no": 271, "en": "relativity", "tr": "görecelik"}, {"no": 272, "en": "observation", "tr": "gözlem"}, {"no": 273, "en": "fertilize", "tr": "manure, gübre"}, {"no": 274, "en": "booster", "tr": "güçlendirici"}, {"no": 275, "en": "sunbeam", "tr": "güneş ışını"}, {"no": 276, "en": "solar", "tr": "güneşle ilgili"}, {"no": 277, "en": "fragrant", "tr": "güzel kokulu"}, {"no": 278, "en": "alleviate", "tr": "hafifletmek, azaltmak"}, {"no": 279, "en": "govern", "tr": "hakim olmak, yönetmek"}, {"no": 280, "en": "sort out", "tr": "halletmek, sınıflandırmak"}, {"no": 281, "en": "scarcely", "tr": "hardly, barely, neredeyse hiç"}, {"no": 282, "en": "motion", "tr": "hareket"}, {"no": 283, "en": "rate of damage", "tr": "hasar oranı"}, {"no": 284, "en": "harvest", "tr": "hasat etme"}, {"no": 285, "en": "vulnerable", "tr": "hassas, zayıf"}, {"no": 286, "en": "airship", "tr": "hava gemisi"}, {"no": 287, "en": "aviation", "tr": "havacılık"}, {"no": 288, "en": "aerial", "tr": "havada bulunan, havaya ait"}, {"no": 289, "en": "aerial parts", "tr": "havayla temas eden bölümler"}, {"no": 290, "en": "repository", "tr": "havuz, basin, ambar, depo"}, {"no": 291, "en": "life-threatening", "tr": "hayatı tehdit eden"}, {"no": 292, "en": "survive", "tr": "hayatta kalmak"}, {"no": 293, "en": "considerable", "tr": "hayli, çok"}, {"no": 294, "en": "precast concrete", "tr": "hazır beton"}, {"no": 295, "en": "acre", "tr": "hektar"}, {"no": 296, "en": "far and wide", "tr": "ubiquitous, her yerde"}, {"no": 297, "en": "inborn", "tr": "hereditary, irsi, kalıtsal"}, {"no": 298, "en": "tally", "tr": "hesap, çetele"}, {"no": 299, "en": "pace", "tr": "hız, adım"}, {"no": 300, "en": "velocity", "tr": "hız, sürat"}, {"no": 301, "en": "accelerate", "tr": "hızlandırmak"}, {"no": 302, "en": "acceleration", "tr": "hızlanma"}, {"no": 303, "en": "swift", "tr": "hızlı"}, {"no": 304, "en": "whirlwind", "tr": "hortum"}, {"no": 305, "en": "pasture", "tr": "hububat, tahıl"}, {"no": 306, "en": "cytological", "tr": "hücreye ilişkin"}, {"no": 307, "en": "temperate", "tr": "ılıman"}, {"no": 308, "en": "on the verge of", "tr": "-ın kenarında, eşiğinde"}, {"no": 309, "en": "conduction", "tr": "ısının katı maddelerde parçacıktan parçacığa geçerek iletilmesi"}, {"no": 310, "en": "luminescence", "tr": "ışıldama, parıldama"}, {"no": 311, "en": "beam", "tr": "ışın"}, {"no": 312, "en": "instinct", "tr": "iç güdü"}, {"no": 313, "en": "insert", "tr": "içine sokmak"}, {"no": 314, "en": "assert", "tr": "iddia etmek"}, {"no": 315, "en": "back and forth", "tr": "ileri geri"}, {"no": 316, "en": "conductive", "tr": "iletken, geçirgen"}, {"no": 317, "en": "convey", "tr": "iletmek, taşımak, nakletmek"}, {"no": 318, "en": "inhuman", "tr": "ilk, başlangıç"}, {"no": 319, "en": "instantly", "tr": "immediately, suddenly, hemen"}, {"no": 320, "en": "exploration", "tr": "inceleme, araştırma"}, {"no": 321, "en": "descend", "tr": "inmek, alçalmak, güneşin batması"}, {"no": 322, "en": "human genome", "tr": "insan genleri"}, {"no": 323, "en": "inhuman", "tr": "insanlık dışı"}, {"no": 324, "en": "humanoid", "tr": "insansı robot"}, {"no": 325, "en": "unmanned", "tr": "insansız"}, {"no": 326, "en": "comprehensibly", "tr": "intelligibly, anlaşılabilir şekilde"}, {"no": 327, "en": "boulder", "tr": "iri kaya parçası"}, {"no": 328, "en": "soot", "tr": "is, kurum"}, {"no": 329, "en": "imported", "tr": "ithal edilmiş"}, {"no": 330, "en": "vine-ripe", "tr": "iyice olmuş"}, {"no": 331, "en": "insulate", "tr": "izole etmek"}, {"no": 332, "en": "participate", "tr": "join, take part in, katılmak"}, {"no": 333, "en": "shell", "tr": "kabuk"}, {"no": 334, "en": "crust", "tr": "kabuk, dış tabaka"}, {"no": 335, "en": "axiom", "tr": "kabul edilmiş gerçek"}, {"no": 336, "en": "acknowledge", "tr": "kabul etmek"}, {"no": 337, "en": "permanent", "tr": "kalıcı, sürekli"}, {"no": 338, "en": "relic", "tr": "remain, residue, hangover, kalıntı, atık"}, {"no": 339, "en": "camouflage", "tr": "kamuflaj"}, {"no": 340, "en": "groove", "tr": "kanal"}, {"no": 341, "en": "sewerage", "tr": "kanalizasyon"}, {"no": 342, "en": "code", "tr": "kanun, şifre"}, {"no": 343, "en": "overland", "tr": "karadan"}, {"no": 344, "en": "compound", "tr": "karışım, bileşim"}, {"no": 345, "en": "in view of", "tr": "karşısında, durumunda"}, {"no": 346, "en": "hurricane", "tr": "kasırga, hortum"}, {"no": 347, "en": "solid", "tr": "katı, sert"}, {"no": 348, "en": "join", "tr": "katılmak"}, {"no": 349, "en": "contribution", "tr": "katkı"}, {"no": 350, "en": "additive", "tr": "katkı maddesi"}, {"no": 351, "en": "layer", "tr": "katman"}, {"no": 352, "en": "tar", "tr": "katran"}, {"no": 353, "en": "concept", "tr": "kavram"}, {"no": 354, "en": "slide", "tr": "kayma, kaydırma"}, {"no": 355, "en": "fuse", "tr": "kaynaştırmak"}, {"no": 356, "en": "excavation", "tr": "kazı"}, {"no": 357, "en": "avoid", "tr": "keep away, stay away, uzak durmak"}, {"no": 358, "en": "carry on", "tr": "keep on, go on, continue, devam etmek"}, {"no": 359, "en": "prophecy", "tr": "kehanet"}, {"no": 360, "en": "amber", "tr": "kehribar"}, {"no": 361, "en": "arch", "tr": "kemer"}, {"no": 362, "en": "tentative", "tr": "kesin olmayan, deneysel, kararsız"}, {"no": 363, "en": "conclusive", "tr": "kesin, son, nihai"}, {"no": 364, "en": "acute", "tr": "keskin, ciddi"}, {"no": 365, "en": "chestnut", "tr": "kestane ağacı, kestane"}, {"no": 366, "en": "continental", "tr": "kıtasal"}, {"no": 367, "en": "spark", "tr": "kıvılcım"}, {"no": 368, "en": "infrared", "tr": "kızıl ötesi"}, {"no": 369, "en": "chalk", "tr": "kireç taşı"}, {"no": 370, "en": "lime scale", "tr": "kireç tortusu"}, {"no": 371, "en": "contamination", "tr": "kirlenme"}, {"no": 372, "en": "smog", "tr": "kirli hava kütlesi"}, {"no": 373, "en": "impurity", "tr": "kirlilik, katışık şey"}, {"no": 374, "en": "weapons of mass destruction", "tr": "kitle imha silahları"}, {"no": 375, "en": "stereotype", "tr": "klişe, basmakalıp"}, {"no": 376, "en": "cobalt", "tr": "kobalt"}, {"no": 377, "en": "odour", "tr": "koku"}, {"no": 378, "en": "flavourful", "tr": "kokulu, aromatic"}, {"no": 379, "en": "perishable", "tr": "kolay bozulur, dayanıksız"}, {"no": 380, "en": "formidable", "tr": "korkunç"}, {"no": 381, "en": "preservation", "tr": "koruma"}, {"no": 382, "en": "conserve", "tr": "korumak, muhafaza etmek"}, {"no": 383, "en": "terms", "tr": "koşullar"}, {"no": 384, "en": "coal-mining", "tr": "kömür madenciliği"}, {"no": 385, "en": "coal-drived", "tr": "kömürden elde edilen"}, {"no": 386, "en": "suds", "tr": "köpük, sabun köpüğü"}, {"no": 387, "en": "fumes", "tr": "kötü kokan gazlar"}, {"no": 388, "en": "stink bomb", "tr": "kötü koku bombası"}, {"no": 389, "en": "chronic", "tr": "kronik"}, {"no": 390, "en": "earplug", "tr": "kulak tıkacı"}, {"no": 391, "en": "sandstone", "tr": "kum taşı"}, {"no": 392, "en": "anomalous", "tr": "kural dışı, anormal"}, {"no": 393, "en": "install", "tr": "kurmak, tesis etmek"}, {"no": 394, "en": "lead-based", "tr": "kurşun bazlı"}, {"no": 395, "en": "bullet-proof", "tr": "kurşun geçirmez"}, {"no": 396, "en": "lead shot", "tr": "kurşun saçma"}, {"no": 397, "en": "arid", "tr": "kuru, kıraç, sıkı"}, {"no": 398, "en": "foundation", "tr": "kurum, tesis, vakıf"}, {"no": 399, "en": "plume", "tr": "kuş tüyü"}, {"no": 400, "en": "polar bear", "tr": "kutup ayısı"}, {"no": 401, "en": "polar region", "tr": "kutup bölgesi"}, {"no": 402, "en": "tail", "tr": "kuyruk"}, {"no": 403, "en": "comet", "tr": "kuyruklu yıldız"}, {"no": 404, "en": "arctic", "tr": "kuzey kutbu ve ona ait"}, {"no": 405, "en": "small-scale", "tr": "küçük çaplı"}, {"no": 406, "en": "sphere", "tr": "küre"}, {"no": 407, "en": "tulip", "tr": "lale"}, {"no": 408, "en": "in favour of", "tr": "lehine"}, {"no": 409, "en": "take care of", "tr": "look after, care for, ilgilenmek, göz kulak olmak"}, {"no": 410, "en": "matter", "tr": "madde"}, {"no": 411, "en": "substance", "tr": "madde, material, entity"}, {"no": 412, "en": "alloy", "tr": "maden alaşımı"}, {"no": 413, "en": "smelt", "tr": "madeni eritmek"}, {"no": 414, "en": "hardware", "tr": "madeni eşya, hırdavat, donanım"}, {"no": 415, "en": "chiefly", "tr": "mainly, basically, başlıca, özellikle"}, {"no": 416, "en": "reasonable", "tr": "makul, mantıklı"}, {"no": 417, "en": "credit", "tr": "mal etmek, atfetmek"}, {"no": 418, "en": "fungus", "tr": "mantar"}, {"no": 419, "en": "fungicide", "tr": "mantar öldürücü ilaç"}, {"no": 420, "en": "magnetostriction", "tr": "manyetik uzayıp kısalma"}, {"no": 421, "en": "expose to", "tr": "maruz kalmak"}, {"no": 422, "en": "solid wood", "tr": "masif ahşap"}, {"no": 423, "en": "expenditure", "tr": "masraf"}, {"no": 424, "en": "yeast", "tr": "maya"}, {"no": 425, "en": "mammals", "tr": "memeliler"}, {"no": 426, "en": "wonder", "tr": "merak etmek"}, {"no": 427, "en": "coral", "tr": "mercan"}, {"no": 428, "en": "coral reef", "tr": "mercan kayalığı"}, {"no": 429, "en": "touchstone", "tr": "mihenk taşı, ölçüt"}, {"no": 430, "en": "gratitude", "tr": "minnettarlık"}, {"no": 431, "en": "pattern", "tr": "modelstructuremodel, yapı"}, {"no": 432, "en": "the dawn of modern science", "tr": "modern bilimin doğuşu"}, {"no": 433, "en": "miracle", "tr": "mucize"}, {"no": 434, "en": "seal", "tr": "mühürlemek"}, {"no": 435, "en": "spectacular", "tr": "müthiş, harikulade"}, {"no": 436, "en": "regrettably", "tr": "ne yazık ki, üzücü biçimde"}, {"no": 437, "en": "due to", "tr": "nedeniyle, because of"}, {"no": 438, "en": "moisture", "tr": "nem, rutubet"}, {"no": 439, "en": "damp", "tr": "nemli"}, {"no": 440, "en": "in fulfilment of", "tr": "-nın gerçekleşmesiyle"}, {"no": 441, "en": "in the manner of", "tr": "-nın tarzında, şeklinde"}, {"no": 442, "en": "in place of", "tr": "-nın yerinde"}, {"no": 443, "en": "sample", "tr": "numune"}, {"no": 444, "en": "penetrate", "tr": "nüfuz etmek.içine işlemek"}, {"no": 445, "en": "exceptional", "tr": "olağandışı, istisna"}, {"no": 446, "en": "odds", "tr": "olasılık, ihtimal"}, {"no": 447, "en": "phenomenon", "tr": "olay"}, {"no": 448, "en": "substantially", "tr": "oldukça"}, {"no": 449, "en": "ripen", "tr": "olgunlaşmak, olgun"}, {"no": 450, "en": "adversely", "tr": "olumsuz olarak"}, {"no": 451, "en": "compose", "tr": "oluşmak, meydana gelmek"}, {"no": 452, "en": "build up", "tr": "oluşum, büyüme, artış"}, {"no": 453, "en": "vertebrate", "tr": "omurgalı"}, {"no": 454, "en": "bear out", "tr": "ortaya çıkmak, doğurmak"}, {"no": 455, "en": "carve", "tr": "oymak"}, {"no": 456, "en": "scale", "tr": "ölçek"}, {"no": 457, "en": "lethal", "tr": "öldürücü"}, {"no": 458, "en": "fatal", "tr": "ölümcül"}, {"no": 459, "en": "precede", "tr": "önceden vuku bulmak"}, {"no": 460, "en": "pre-eminence", "tr": "öncelikli önem"}, {"no": 461, "en": "leading", "tr": "önde gelen"}, {"no": 462, "en": "measure", "tr": "önlem"}, {"no": 463, "en": "specimen", "tr": "örnek"}, {"no": 464, "en": "epitomize", "tr": "örnek oluşturmak"}, {"no": 465, "en": "feature", "tr": "property, trait, özellik, nitelik"}, {"no": 466, "en": "preface", "tr": "özsöz"}, {"no": 467, "en": "fragment", "tr": "parça"}, {"no": 468, "en": "bit", "tr": "parça, parçacık"}, {"no": 469, "en": "disintegration", "tr": "parçalanma, bölünme"}, {"no": 470, "en": "crumble", "tr": "parçalanmak, ufalanmak"}, {"no": 471, "en": "glossy", "tr": "parlak"}, {"no": 472, "en": "vibrant", "tr": "parlak, canlı"}, {"no": 473, "en": "flare", "tr": "parlama"}, {"no": 474, "en": "flare up", "tr": "parlamak, alevlenmek, öfkelenmek"}, {"no": 475, "en": "fingerprint", "tr": "parmak izi"}, {"no": 476, "en": "boom", "tr": "patlama"}, {"no": 477, "en": "explosive", "tr": "patlayıcı"}, {"no": 478, "en": "fan", "tr": "pervane"}, {"no": 479, "en": "scheme", "tr": "plan, proje"}, {"no": 480, "en": "formerly", "tr": "previously, daha önceden, eskiden"}, {"no": 481, "en": "haze", "tr": "pus, hafif sis"}, {"no": 482, "en": "rapidly", "tr": "quickly, swiftly, hızlıca, çabucak"}, {"no": 483, "en": "bring up", "tr": "raise, yetiştirmek, büyütmek(çocuk)"}, {"no": 484, "en": "random", "tr": "rastgele, gelişigüzel"}, {"no": 485, "en": "in competition with", "tr": "rekabet halinde"}, {"no": 486, "en": "take off", "tr": "remove, çıkarmak"}, {"no": 487, "en": "reef", "tr": "resif, su kayalığı"}, {"no": 488, "en": "solution", "tr": "resolution, çözülme, solüsyon"}, {"no": 489, "en": "bring about", "tr": "reveal, ortaya çıkarmak"}, {"no": 490, "en": "venture", "tr": "riskli girişim"}, {"no": 491, "en": "decay", "tr": "rot, decomposition, spoil, nçürüme"}, {"no": 492, "en": "crudely", "tr": "roughly,rudely, kabaca, kabataslak"}, {"no": 493, "en": "humid", "tr": "rutubetli, nemli"}, {"no": 494, "en": "wind-borne", "tr": "rüzgarla taşınan"}, {"no": 495, "en": "stationary", "tr": "sabit, durağan"}, {"no": 496, "en": "hair dye", "tr": "saç boyası"}, {"no": 497, "en": "pure", "tr": "saf, katkısız"}, {"no": 498, "en": "Milky Way", "tr": "Samanyolu"}, {"no": 499, "en": "plant", "tr": "santral, fabrika"}, {"no": 500, "en": "stalk", "tr": "sap"}, {"no": 501, "en": "stud", "tr": "saplama, iribaşlı çivi"}, {"no": 502, "en": "vine", "tr": "sarmaşık yapılı, kazığa vb. tutunarak"}, {"no": 503, "en": "transparent", "tr": "saydam"}, {"no": 504, "en": "countless", "tr": "sayısız, innumerable"}, {"no": 505, "en": "revere", "tr": "saymak, saygı göstermek"}, {"no": 506, "en": "look for", "tr": "search, examine, scrutinize, araştırmak"}, {"no": 507, "en": "selective", "tr": "seçici, ayırt edici"}, {"no": 508, "en": "inundation", "tr": "sel, tufan"}, {"no": 509, "en": "greenhouse", "tr": "sera"}, {"no": 510, "en": "green house gases", "tr": "sera etkisi yapan gazlar"}, {"no": 511, "en": "fierce", "tr": "sert, şiddetli"}, {"no": 512, "en": "establish", "tr": "set up kurmak"}, {"no": 513, "en": "demonstrate", "tr": "show, illustrate, göstermek, kanıtlamak"}, {"no": 514, "en": "leap", "tr": "sıçrama"}, {"no": 515, "en": "shallow", "tr": "sığ"}, {"no": 516, "en": "compress", "tr": "sıkıştırmak"}, {"no": 517, "en": "infinite", "tr": "sınırsız, sonsuz"}, {"no": 518, "en": "commonplace", "tr": "sıradan, basmakalıp"}, {"no": 519, "en": "leak", "tr": "sızdırmak"}, {"no": 520, "en": "seep", "tr": "sızmak"}, {"no": 521, "en": "wipe out", "tr": "silip süpürmek, yok etmek"}, {"no": 522, "en": "emblem", "tr": "simge"}, {"no": 523, "en": "fog", "tr": "sis"}, {"no": 524, "en": "seismic", "tr": "sismik"}, {"no": 525, "en": "refrigerant", "tr": "soğutucu"}, {"no": 526, "en": "concrete", "tr": "somut, beton"}, {"no": 527, "en": "last resort", "tr": "son çare"}, {"no": 528, "en": "subsequent", "tr": "sonraki"}, {"no": 529, "en": "end up", "tr": "sonuçlanmak, bitirmek"}, {"no": 530, "en": "ancestry", "tr": "soy, ecdat"}, {"no": 531, "en": "soybean", "tr": "soya fasulyesi"}, {"no": 532, "en": "die out", "tr": "soyu tükenmek"}, {"no": 533, "en": "set off", "tr": "start on a journey, yola çıkmak"}, {"no": 534, "en": "accurately", "tr": "strictly, correctly, doğru olarak"}, {"no": 535, "en": "flood", "tr": "su basması"}, {"no": 536, "en": "waterfowl", "tr": "su kuşu"}, {"no": 537, "en": "otter", "tr": "su samuru"}, {"no": 538, "en": "water table", "tr": "su tabakası seviyesinde"}, {"no": 539, "en": "algae", "tr": "su yosunu"}, {"no": 540, "en": "applicable", "tr": "suitable, proper, uygulanabilir"}, {"no": 541, "en": "dilute", "tr": "sulandırmak, hafifletmek"}, {"no": 542, "en": "submerge", "tr": "sular altında kalma, suya batma"}, {"no": 543, "en": "hold up", "tr": "support, desteklemek, gecikme"}, {"no": 544, "en": "drain", "tr": "suyunu akıtmak, kurutmak"}, {"no": 545, "en": "dehydrate", "tr": "suyunu almak, kurutmak"}, {"no": 546, "en": "mucus", "tr": "sümüksü salgı"}, {"no": 547, "en": "sponge", "tr": "sünger"}, {"no": 548, "en": "superconductivity", "tr": "süper iletkenlik"}, {"no": 549, "en": "sustainability", "tr": "sürdürülebilirlik"}, {"no": 550, "en": "process", "tr": "süreç"}, {"no": 551, "en": "ever-growing", "tr": "sürekli artan, büyüyen"}, {"no": 552, "en": "permanently", "tr": "sürekli, düzenli olarak"}, {"no": 553, "en": "perpetual", "tr": "sürekli, ebedi"}, {"no": 554, "en": "friction", "tr": "sürtünme"}, {"no": 555, "en": "anthrax", "tr": "şarbon"}, {"no": 556, "en": "conditionally", "tr": "şartlı olarak"}, {"no": 557, "en": "stuff", "tr": "şey, madde"}, {"no": 558, "en": "severe", "tr": "şiddetli, ser"}, {"no": 559, "en": "cipher", "tr": "şifre"}, {"no": 560, "en": "code-breaking", "tr": "şifre kırma"}, {"no": 561, "en": "encrypt", "tr": "şifrelemek"}, {"no": 562, "en": "scepticism", "tr": "şüphecilik"}, {"no": 563, "en": "grain-fed", "tr": "tahılla beslenen"}, {"no": 564, "en": "appreciation", "tr": "takdir etme, değerini bilme"}, {"no": 565, "en": "take into account", "tr": "take into, consideration, göz önünde bulundurmak"}, {"no": 566, "en": "refitted", "tr": "tamir edilmiş, düzenlenmiş"}, {"no": 567, "en": "grain", "tr": "tane, zerre"}, {"no": 568, "en": "pesticide", "tr": "tarım ilacı"}, {"no": 569, "en": "agronomist", "tr": "tarım uzmanı"}, {"no": 570, "en": "chronicle", "tr": "tarih, kayıt"}, {"no": 571, "en": "overflow", "tr": "taşmak"}, {"no": 572, "en": "satisfactorily", "tr": "tatmin edici bir şekilde"}, {"no": 573, "en": "crew", "tr": "tayfa, ekip, tim"}, {"no": 574, "en": "supply", "tr": "tedarik etmek, sağlamak"}, {"no": 575, "en": "cure", "tr": "tedavi"}, {"no": 576, "en": "precaution", "tr": "tedbir, önlem"}, {"no": 577, "en": "jeopardy", "tr": "tehlike, risk, danger"}, {"no": 578, "en": "vessel", "tr": "tekne, gemi"}, {"no": 579, "en": "incidence", "tr": "tekrar oranı"}, {"no": 580, "en": "recurring", "tr": "tekrarlayan"}, {"no": 581, "en": "footing", "tr": "temel, taban"}, {"no": 582, "en": "representative", "tr": "temsilci"}, {"no": 583, "en": "coal-fired power stations", "tr": "termik santraller"}, {"no": 584, "en": "in the grip of", "tr": "tesirinde, pençesinde"}, {"no": 585, "en": "deliver", "tr": "teslim etmek"}, {"no": 586, "en": "spur", "tr": "teşvik etmek"}, {"no": 587, "en": "airliner", "tr": "ticari uçak"}, {"no": 588, "en": "vibration", "tr": "titreşim"}, {"no": 589, "en": "equally", "tr": "to the same degree, eşit bir şekilde"}, {"no": 590, "en": "culmination", "tr": "toplanma"}, {"no": 591, "en": "soil", "tr": "toprak"}, {"no": 592, "en": "landslip", "tr": "toprak kayması"}, {"no": 593, "en": "territory", "tr": "toprak, alan, bölge"}, {"no": 594, "en": "in bulk", "tr": "toptan, yığın halinde"}, {"no": 595, "en": "deposit", "tr": "tortu, birikinti"}, {"no": 596, "en": "sediment", "tr": "tortu, çökelti"}, {"no": 597, "en": "extinction", "tr": "total destruction of a species, soy tükenmesi"}, {"no": 598, "en": "pollinate", "tr": "tozlanmak, polen yaymak"}, {"no": 599, "en": "convey", "tr": "transport, taşımak, dağıtmak, iletmek"}, {"no": 600, "en": "deal with", "tr": "treat, handle, ilgilenmek, ele almak"}, {"no": 601, "en": "brick", "tr": "tuğla"}, {"no": 602, "en": "consistent", "tr": "tutarlı"}, {"no": 603, "en": "cured", "tr": "tuzlanmış, salamura"}, {"no": 604, "en": "exhaustion", "tr": "tükenme, bitme"}, {"no": 605, "en": "run out of", "tr": "tükenmek, bitmek"}, {"no": 606, "en": "bottled gas", "tr": "tüp gaz"}, {"no": 607, "en": "cutting-edge", "tr": "uç, sınır"}, {"no": 608, "en": "crash", "tr": "uçağın çakılması"}, {"no": 609, "en": "hijack", "tr": "uçak, gemi kaçırma"}, {"no": 610, "en": "obscure", "tr": "unclear, vague, indistinct, gizli, belirsiz"}, {"no": 611, "en": "combine", "tr": "unite, attach, birleşmek, katılmak"}, {"no": 612, "en": "component", "tr": "unsur, öğe, parka"}, {"no": 613, "en": "stimulator", "tr": "uyarıcı"}, {"no": 614, "en": "stimulate", "tr": "uyarmak, teşvik etmek"}, {"no": 615, "en": "application", "tr": "uygulama"}, {"no": 616, "en": "exercise", "tr": "uygulama, tatbikat"}, {"no": 617, "en": "conveniently", "tr": "uygun ve elverişli olarak"}, {"no": 618, "en": "stretch", "tr": "uzantı, germe, gerilme, uzama"}, {"no": 619, "en": "prolong", "tr": "uzatmak, sürdürmek"}, {"no": 620, "en": "hatch", "tr": "uzay gemisinin kapağı"}, {"no": 621, "en": "capsule", "tr": "uzay kapsülü"}, {"no": 622, "en": "space port", "tr": "uzay limanı"}, {"no": 623, "en": "shuttle", "tr": "uzay mekiği"}, {"no": 624, "en": "prolonged", "tr": "uzun süreli"}, {"no": 625, "en": "in the long run", "tr": "uzun vadede"}, {"no": 626, "en": "long-range", "tr": "uzun vadeli"}, {"no": 627, "en": "threefold", "tr": "üç kat"}, {"no": 628, "en": "by a third", "tr": "üçte bir oranında"}, {"no": 629, "en": "by one third", "tr": "üçte bir oranında"}, {"no": 630, "en": "breeding", "tr": "üremek, yol açmak, yetiştirme, terbiye etme"}, {"no": 631, "en": "manufacture", "tr": "üretmek, üretim"}, {"no": 632, "en": "crop", "tr": "ürün"}, {"no": 633, "en": "yield", "tr": "ürün, gelir, boyun eğme"}, {"no": 634, "en": "predominant", "tr": "üstün, hakim"}, {"no": 635, "en": "ascendancy", "tr": "üstünlük, hakimiyet"}, {"no": 636, "en": "indefinite", "tr": "vague, uncertain, unlimited, belirsiz"}, {"no": 637, "en": "valve", "tr": "vana"}, {"no": 638, "en": "prolific", "tr": "verimli, üretken"}, {"no": 639, "en": "veterinary surgeon", "tr": "veteriner cerrah"}, {"no": 640, "en": "urgently", "tr": "vitally, çok önemli, çok zaruri olarak"}, {"no": 641, "en": "put down", "tr": "write down, yazıya dökmek"}, {"no": 642, "en": "weed", "tr": "yabani ot"}, {"no": 643, "en": "lubricant", "tr": "yağlayıcı"}, {"no": 644, "en": "approach", "tr": "yaklaşmak"}, {"no": 645, "en": "insulation", "tr": "yalıtım, izolasyon"}, {"no": 646, "en": "patch", "tr": "yama, parka"}, {"no": 647, "en": "by-product", "tr": "yan ürün"}, {"no": 648, "en": "trailblazing", "tr": "yankı uyandıran, çarpıcı"}, {"no": 649, "en": "combustion", "tr": "yanma, tutuşma"}, {"no": 650, "en": "reverberate", "tr": "yansımak, aksetmek"}, {"no": 651, "en": "artificially sweetened", "tr": "yapay olarak tatlandırılmış"}, {"no": 652, "en": "artificial", "tr": "yapay, suni"}, {"no": 653, "en": "constructive", "tr": "yapıcı"}, {"no": 654, "en": "deciduous", "tr": "yapraklarını döken"}, {"no": 655, "en": "exploit", "tr": "yararlanmak, sömürmek"}, {"no": 656, "en": "creativity", "tr": "yaratıcılık"}, {"no": 657, "en": "crevice", "tr": "yarık, çatlak"}, {"no": 658, "en": "crevice", "tr": "yarık, çatlak"}, {"no": 659, "en": "slot", "tr": "yarık/delik açmak"}, {"no": 660, "en": "hemisphere", "tr": "yarım küre"}, {"no": 661, "en": "life-span", "tr": "yaşam süresi"}, {"no": 662, "en": "piecemeal", "tr": "yavaş yavaş, parça parka"}, {"no": 663, "en": "dispersal", "tr": "yayma, dağıtma"}, {"no": 664, "en": "emission", "tr": "yayma, yayılım"}, {"no": 665, "en": "emit", "tr": "yaymak"}, {"no": 666, "en": "fodder", "tr": "yem, gıda"}, {"no": 667, "en": "acclimatization", "tr": "yeni bir iklime uyum"}, {"no": 668, "en": "posterity", "tr": "yeni nesil"}, {"no": 669, "en": "resume", "tr": "yeniden devam etmek"}, {"no": 670, "en": "novelty", "tr": "yenilik"}, {"no": 671, "en": "innovation", "tr": "yenilik, icat"}, {"no": 672, "en": "gravity", "tr": "yerçekimi, bir şeyin ciddi oluşu"}, {"no": 673, "en": "native", "tr": "yerli, doğma büyüme"}, {"no": 674, "en": "terrestrial", "tr": "yeryüzüne ait, karaya ait"}, {"no": 675, "en": "incapable", "tr": "yeteneksiz"}, {"no": 676, "en": "insufficient", "tr": "yetersiz"}, {"no": 677, "en": "cultivate", "tr": "yetiştirmek"}, {"no": 678, "en": "bank", "tr": "yığılmak, kümelemek"}, {"no": 679, "en": "mass", "tr": "yığın"}, {"no": 680, "en": "stock", "tr": "yığmak, depolamak"}, {"no": 681, "en": "destructive", "tr": "yıkıcı"}, {"no": 682, "en": "disruptive", "tr": "yıkıcı, bölücü"}, {"no": 683, "en": "devastate", "tr": "yıkmak, mahvetmek"}, {"no": 684, "en": "lightening", "tr": "yıldırım"}, {"no": 685, "en": "annually", "tr": "yıllık olarak"}, {"no": 686, "en": "predator", "tr": "yırtıcı hayvan, avcı"}, {"no": 687, "en": "compact", "tr": "yoğunlaştırmak,"}, {"no": 688, "en": "annihilate", "tr": "yok etme, imha etme"}, {"no": 689, "en": "sweep away", "tr": "yok etmek"}, {"no": 690, "en": "expedition", "tr": "yolculuk"}, {"no": 691, "en": "pave the way for", "tr": "yolunu açmak, zemin hazırlamak"}, {"no": 692, "en": "alfalfa", "tr": "yonca"}, {"no": 693, "en": "worrisome", "tr": "yorucu"}, {"no": 694, "en": "steer", "tr": "yön vermek"}, {"no": 695, "en": "orbit", "tr": "yörünge"}, {"no": 696, "en": "upwards", "tr": "yukarı doğru"}, {"no": 697, "en": "aloft", "tr": "yukarı(da)"}, {"no": 698, "en": "load", "tr": "yük"}, {"no": 699, "en": "amplification", "tr": "yükseltme"}, {"no": 700, "en": "subsoil", "tr": "yüzeyin hemen altındaki toprak"}, {"no": 701, "en": "time warp", "tr": "zaman sapması"}, {"no": 702, "en": "in time", "tr": "zamanla"}, {"no": 703, "en": "membrane", "tr": "zar, çeper"}, {"no": 704, "en": "toxic", "tr": "zehirli"}, {"no": 705, "en": "challenge", "tr": "zorluk, meydan okumak"}, {"no": 706, "en": "emerald", "tr": "zümrüt"}];
+const KEY = 'yokdil_fen_706_genel_tekrar_progress_v1';
+let progress = JSON.parse(localStorage.getItem(KEY) || '{}');
+let roundSeen = new Set(JSON.parse(sessionStorage.getItem('roundSeen706') || '[]'));
+let current = null, answered = false;
+
+function save() { localStorage.setItem(KEY, JSON.stringify(progress)); }
+function saveRound() { sessionStorage.setItem('roundSeen706', JSON.stringify([...roundSeen])); }
+function state(no) { return progress[no] || {seen:0, correct:0, wrong:0, know:0, repeat:0, unknown:0}; }
+function setState(no, patch) { progress[no] = {...state(no), ...patch}; save(); updateStats(); }
+function shuffle(a) { for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function clean(s) { return String(s||'').toLowerCase(); }
+
+function updateStats() {
+  let seen=0, correct=0, wrong=0, unknown=0;
+  WORDS.forEach(w=>{ const p=state(w.no); if(p.seen>0) seen++; correct += p.correct||0; wrong += p.wrong||0; if((p.unknown||0)>0) unknown++; });
+  document.getElementById('seenCount').textContent=seen;
+  document.getElementById('correctCount').textContent=correct;
+  document.getElementById('wrongCount').textContent=wrong;
+  document.getElementById('unknownCount').textContent=unknown;
+  document.getElementById('roundInfo').textContent=`Bu turda ${roundSeen.size}/706 kelime görüldü.`;
+  document.getElementById('roundBar').style.width = Math.round(roundSeen.size/706*100)+'%';
+}
+function candidates() {
+  const mode=document.getElementById('mode').value;
+  if(mode==='weak') {
+    let arr=WORDS.filter(w=>{ const p=state(w.no); return (p.wrong||0) > (p.correct||0) || (p.repeat||0)>0 || (p.unknown||0)>0; });
+    return arr.length ? arr : WORDS;
+  }
+  if(mode==='unknown') {
+    let arr=WORDS.filter(w=>{ const p=state(w.no); return (p.unknown||0)>0; });
+    if(!arr.length) {
+      alert('Henüz “Bilmiyorum” olarak işaretlediğin kelime yok. Genel tekrar yaparken Bilmiyorum butonunu kullanınca burada birikecek.');
+      return WORDS;
+    }
+    return arr;
+  }
+  return WORDS;
+}
+function pickWord() {
+  const order=document.getElementById('order').value;
+  let arr=candidates().slice();
+  if(roundSeen.size >= arr.length && document.getElementById('mode').value !== 'weak') { roundSeen.clear(); saveRound(); }
+  let unseen=arr.filter(w=>!roundSeen.has(w.no));
+  if(unseen.length) arr=unseen;
+  if(order==='normal') return arr.sort((a,b)=>a.no-b.no)[0];
+  if(order==='smart') {
+    arr.sort((a,b)=>{
+      const pa=state(a.no), pb=state(b.no);
+      const sa=(pa.wrong||0)*3+(pa.repeat||0)*2-(pa.correct||0);
+      const sb=(pb.wrong||0)*3+(pb.repeat||0)*2-(pb.correct||0);
+      return sb-sa || Math.random()-0.5;
+    });
+    return arr[0];
+  }
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+function makeOptions(correctWord, reverse=false) {
+  const key = reverse ? 'en' : 'tr';
+  let opts=[correctWord[key]];
+  let pool=shuffle(WORDS.filter(w=>w.no!==correctWord.no).slice()).slice(0,3).map(w=>w[key]);
+  opts=shuffle(opts.concat(pool));
+  return opts;
+}
+function start() {
+  const mode=document.getElementById('mode').value;
+  document.getElementById('listCard').classList.toggle('hidden', mode!=='list');
+  document.getElementById('studyCard').classList.toggle('hidden', mode==='list');
+  if(mode==='list') { renderList(); return; }
+  next();
+}
+function next() {
+  answered=false; current=pickWord();
+  if(!current) return;
+  roundSeen.add(current.no); saveRound();
+  const p=state(current.no); setState(current.no, {seen:(p.seen||0)+1});
+  document.getElementById('wordNo').textContent = `Kelime ${current.no} / 706`;
+  document.getElementById('answerText').classList.add('hidden');
+  document.getElementById('answerText').textContent = current.tr;
+  document.getElementById('options').innerHTML='';
+  document.getElementById('showBtn').classList.add('hidden');
+  document.getElementById('knowBtn').classList.add('hidden');
+  document.getElementById('repeatBtn').classList.add('hidden');
+  document.getElementById('unknownBtn').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+  const mode=document.getElementById('mode').value;
+  if(mode==='flashcard') {
+    document.getElementById('promptText').textContent=current.en;
+    document.getElementById('showBtn').classList.remove('hidden');
+    document.getElementById('unknownBtn').classList.remove('hidden');
+  } else {
+    const reverse = mode==='reverse';
+    document.getElementById('promptText').textContent = reverse ? current.tr : current.en;
+    makeOptions(current, reverse).forEach(opt=>{
+      const btn=document.createElement('button'); btn.className='option'; btn.textContent=opt;
+      btn.onclick=()=>answer(btn,opt, reverse ? current.en : current.tr);
+      document.getElementById('options').appendChild(btn);
+    });
+    document.getElementById('unknownBtn').classList.remove('hidden');
+  }
+  updateStats();
+}
+function answer(btn,opt,correct) {
+  if(answered) return; answered=true;
+  const ok = opt===correct;
+  btn.classList.add(ok?'correct':'wrong');
+  [...document.querySelectorAll('.option')].forEach(b=>{ if(b.textContent===correct) b.classList.add('correct'); b.disabled=true; });
+  const p=state(current.no);
+  setState(current.no, { correct:(p.correct||0)+(ok?1:0), wrong:(p.wrong||0)+(ok?0:1), repeat:(p.repeat||0)+(ok?0:1) });
+  document.getElementById('answerText').textContent = `${current.en} = ${current.tr}`;
+  document.getElementById('answerText').classList.remove('hidden');
+  document.getElementById('unknownBtn').classList.add('hidden');
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+function markUnknown() {
+  if(!current || answered) return;
+  answered=true;
+  [...document.querySelectorAll('.option')].forEach(b=>{ b.disabled=true; });
+  const mode=document.getElementById('mode').value;
+  const correct = mode==='reverse' ? current.en : current.tr;
+  [...document.querySelectorAll('.option')].forEach(b=>{ if(b.textContent===correct) b.classList.add('correct'); });
+  const p=state(current.no);
+  setState(current.no, {
+    wrong:(p.wrong||0)+1,
+    repeat:(p.repeat||0)+1,
+    unknown:(p.unknown||0)+1
+  });
+  document.getElementById('answerText').textContent = `Bilmediğim kelimeye eklendi: ${current.en} = ${current.tr}`;
+  document.getElementById('answerText').classList.remove('hidden');
+  document.getElementById('unknownBtn').classList.add('hidden');
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+document.getElementById('showBtn').onclick=()=>{
+  document.getElementById('answerText').classList.remove('hidden');
+  document.getElementById('knowBtn').classList.remove('hidden');
+  document.getElementById('repeatBtn').classList.remove('hidden');
+  document.getElementById('nextBtn').classList.remove('hidden');
+};
+document.getElementById('knowBtn').onclick=()=>{ const p=state(current.no); setState(current.no, {know:(p.know||0)+1, correct:(p.correct||0)+1}); next(); };
+document.getElementById('repeatBtn').onclick=()=>{ const p=state(current.no); setState(current.no, {repeat:(p.repeat||0)+1, wrong:(p.wrong||0)+1}); next(); };
+document.getElementById('unknownBtn').onclick=markUnknown;
+document.getElementById('nextBtn').onclick=next;
+document.getElementById('startBtn').onclick=start;
+document.getElementById('mode').onchange=start;
+document.getElementById('resetRoundBtn').onclick=()=>{ roundSeen.clear(); saveRound(); updateStats(); alert('Bu oturumdaki genel tekrar turu sıfırlandı.'); };
+
+function statusFor(w) {
+  const p=state(w.no);
+  if((p.unknown||0)>0) return '<span class="badge" style="background:#fee2e2;color:#7f1d1d">Bilmiyorum</span>';
+  if((p.wrong||0) > (p.correct||0)) return '<span class="badge" style="background:#fee2e2;color:#7f1d1d">Zayıf</span>';
+  if((p.correct||0)>=3) return '<span class="badge" style="background:#dcfce7;color:#14532d">Tanıyorum</span>';
+  if((p.seen||0)>0) return '<span class="badge">Görüldü</span>';
+  return '<span class="badge">Yeni</span>';
+}
+function renderList() {
+  const q=clean(document.getElementById('searchBox').value);
+  const tbody=document.getElementById('wordTable'); tbody.innerHTML='';
+  WORDS.filter(w=>!q || clean(w.en).includes(q) || clean(w.tr).includes(q)).forEach(w=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${w.no}</td><td><b>${escapeHtml(w.en)}</b></td><td>${escapeHtml(w.tr)}</td><td>${statusFor(w)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+document.getElementById('searchBox').oninput=renderList;
+document.getElementById('clearBtn').onclick=()=>{ if(confirm('Tüm doğru/yanlış ve ilerleme kayıtları silinsin mi?')){ progress={}; save(); updateStats(); renderList(); } };
+document.getElementById('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(progress,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='yokdil_fen_kelime_ilerleme.json'; a.click();
+};
+updateStats();
+</script>
+
+
+</body></html>
